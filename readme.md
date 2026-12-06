@@ -1,3 +1,26 @@
+# tverdyy-zmk-config
+
+Unified ZMK configuration sharing a 34-key core layout ([`config/base.keymap`](config/base.keymap)) across both of my split keyboards, plus a standalone **Prospector Scanner** ([`t-ogura/prospector-zmk-module`](https://github.com/t-ogura/prospector-zmk-module) `v2.2.3`) that monitors both keyboards passively over BLE status advertisements:
+
+- **Totem** (38 keys, direct BLE split with `totem_left` as Central, `xiao_ble//zmk`): [`config/totem.keymap`](config/totem.keymap) & [`config/totem.conf`](config/totem.conf)
+- **Ferris Sweep / Cradio** (34 keys, `cradio_left` as Central, `nice_nano@2.0.0//zmk`): [`config/cradio.keymap`](config/cradio.keymap) & [`config/cradio.conf`](config/cradio.conf)
+- **Prospector Scanner** (standalone non-touch status display, `xiao_ble//zmk`): [`config/prospector_scanner.conf`](config/prospector_scanner.conf) & [`config/prospector_scanner.keymap`](config/prospector_scanner.keymap)
+
+## Quick reference
+
+- **Build targets** (`just list`): `just build sweep` / `just build totem` / `just build scanner` / `just build all`
+- **Scanner layout** (`CONFIG_PROSPECTOR_DEFAULT_LAYOUT` in [`config/prospector_scanner.conf`](config/prospector_scanner.conf)): defaults to `2` (`Operator`) with layer slide animation enabled (`0=YADS`, `1=Field`, `2=Operator`, `3=Radii`)
+- **Switching Totem from dongle mode**: flash `totem-settings-reset` to both Totem halves once before flashing `totem-left` and `totem-right`
+- **Homerow mods (C-A-G-S)**: `Ctrl` (`A`/`;`), `Alt` (`S`/`L`), `Gui` (`D`/`K`), `Shift` (`F`/`J`)
+- **Thumbs (34-key core)**: `Space / Nav`, `Magic Shift`, `Ret / Fn`, `Bspc (Del) / Sym`
+- **Extra Totem keys**: outer pinkies `Ctrl+S` (Tmux) & `Tab`; outer thumbs `Esc` & `Smart Num`
+- **Shared 34-key layers & combos**:
+  - `RH0 + RH1` (`Fn + Sym` thumbs): `Smart Num` (Numword / Sticky Num / Hold Num)
+  - `NAV + FN` (tri-layer): `SYS` (Bluetooth, USB/BLE, Bootloader, Reset)
+  - `NAV + FN + M` (`&tog MAC` on `SYS`): toggle **Linux** (default) vs **macOS** shortcuts, nav cluster, swappers, and copy/cut/paste combos
+
+---
+
 # urob's zmk-config
 
 This is my personal [ZMK firmware](https://github.com/zmkfirmware/zmk/)

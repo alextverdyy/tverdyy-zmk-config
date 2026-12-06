@@ -1,26 +1,35 @@
-# This file generates the GitHub Actions matrix
-# For simple board + shield combinations, add them
-# to the top level board and shield arrays, for more
-# control, add individual board + shield combinations to
-# the `include` property, e.g:
+# This file generates the GitHub Actions matrix.
+# For simple board + shield combinations, add them to the top level board and
+# shield arrays, for more control, add individual board + shield combinations
+# to the `include` property, e.g:
 #
-# board: [ "nice_nano_v2" ]
+# board: [ "nice_nano//zmk" ]
 # shield: [ "corne_left", "corne_right" ]
 # include:
 #   - board: bdn9_rev2
-#   - board: nice_nano_v2
+#   - board: nice_nano@2.0.0//zmk
 #     shield: reviung41
 #
 ---
 include:
-  - board: xiao_ble
-    shield: totem_dongle prospector_adapter
-    artifact-name: dongle-screen
-  - board: xiao_ble
-    shield: settings_reset
-  - board: xiao_ble
+  - board: xiao_ble//zmk
+    shield: prospector_scanner
+    artifact-name: prospector-scanner
+  - board: xiao_ble//zmk
     shield: totem_left
-    artifact-name: split-dongle-left
-  - board: xiao_ble
+    artifact-name: totem-left
+  - board: xiao_ble//zmk
     shield: totem_right
-    artifact-name: split-dongle-right
+    artifact-name: totem-right
+  - board: xiao_ble//zmk
+    shield: settings_reset
+    artifact-name: totem-settings-reset
+  - board: nice_nano@2.0.0//zmk
+    shield: cradio_left
+    artifact-name: sweep-left
+  - board: nice_nano@2.0.0//zmk
+    shield: cradio_right
+    artifact-name: sweep-right
+  - board: nice_nano@2.0.0//zmk
+    shield: settings_reset
+    artifact-name: sweep-settings-reset

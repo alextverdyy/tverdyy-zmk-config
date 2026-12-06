@@ -1,3 +1,12 @@
 #define CONFIG_WIRELESS
+#define ZMK_BASE_LAYER(name, LT, RT, LM, RM, LB, RB, LH, RH)                   \
+    ZMK_LAYER(                                                                 \
+        name,                                                                  \
+                    LT    RT                                                   \
+                    LM    RM                                                   \
+        &kp LC(S)   LB    RB    &kp TAB                                        \
+                    &kp ESC LH  RH SMART_NUM                                   \
+    )
+
 #include "zmk-helpers/key-labels/totem.h"
 #include "base.keymap"

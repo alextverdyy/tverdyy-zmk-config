@@ -7,6 +7,5 @@ requires: [xiao_ble, nice_nano_v2]
 features:
   - keys
 siblings:
-  - totem_dongle
   - totem_left
   - totem_right
