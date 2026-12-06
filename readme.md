@@ -9,7 +9,7 @@ Unified ZMK configuration sharing a 34-key core layout ([`config/base.keymap`](c
 ## Quick reference
 
 - **Build targets** (`just list`): `just build sweep` / `just build totem` / `just build scanner` / `just build all`
-- **Scanner layout** (`CONFIG_PROSPECTOR_DEFAULT_LAYOUT` in [`config/prospector_scanner.conf`](config/prospector_scanner.conf)): defaults to `2` (`Operator`) with layer slide animation enabled (`0=YADS`, `1=Field`, `2=Operator`, `3=Radii`)
+- **Scanner layout** (`CONFIG_PROSPECTOR_DEFAULT_LAYOUT` in [`config/prospector_scanner.conf`](config/prospector_scanner.conf)): defaults to `0` (`YADS`) with layer slide animation enabled (`0=YADS`, `1=Field`, `2=Operator`, `3=Radii`)
 - **Switching Totem from dongle mode**: flash `totem-settings-reset` to both Totem halves once before flashing `totem-left` and `totem-right`
 - **Homerow mods (C-A-G-S)**: `Ctrl` (`A`/`;`), `Alt` (`S`/`L`), `Gui` (`D`/`K`), `Shift` (`F`/`J`)
 - **Thumbs (34-key core)**: `Space / Nav`, `Magic Shift`, `Ret / Fn`, `Bspc (Del) / Sym`
