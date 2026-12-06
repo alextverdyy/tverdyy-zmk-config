@@ -27,7 +27,7 @@ manifest:
     - name: zmkfirmware
       url-base: https://github.com/zmkfirmware
     - name: prospector
-      url-base: https://github.com/t-ogura
+      url-base: https://github.com/alextverdyy
 
   projects:
     - name: zmk
@@ -36,7 +36,7 @@ manifest:
       import: app/west.yml
     - name: prospector-zmk-module
       remote: prospector
-      revision: v2.2.3
+      revision: a61cf36b018d58f57db79c1f43d90d3cc5d2cbdc
       path: modules/prospector-zmk-module
 
     # ZMK modules
