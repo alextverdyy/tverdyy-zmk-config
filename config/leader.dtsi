@@ -20,6 +20,9 @@ ZMK_LEADER_SEQUENCE(de_oe,      &uc UC_DE_OE,         O)  // ö
 ZMK_LEADER_SEQUENCE(de_ue,      &uc UC_DE_UE,         U)  // ü
 ZMK_LEADER_SEQUENCE(de_eszett,  &uc UC_DE_SS,         S)  // ß
 
+/* Spanish */
+ZMK_LEADER_SEQUENCE(es_ntilde,  &uc UC_ES_N_TILDE,    N)  // ñ/Ñ
+
 /* Greek letters */
 ZMK_LEADER_SEQUENCE(el_alpha,   &uc UC_EL_ALPHA,      E A)  // α
 ZMK_LEADER_SEQUENCE(el_beta,    &uc UC_EL_BETA,       E B)  // β

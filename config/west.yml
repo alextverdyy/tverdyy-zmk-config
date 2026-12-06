@@ -28,6 +28,10 @@ manifest:
       url-base: https://github.com/zmkfirmware
     - name: prospector
       url-base: https://github.com/alextverdyy
+    - name: mentaldesk
+      url-base: https://github.com/mentaldesk
+    - name: caksoylar
+      url-base: https://github.com/caksoylar
 
   projects:
     - name: zmk
@@ -36,7 +40,7 @@ manifest:
       import: app/west.yml
     - name: prospector-zmk-module
       remote: prospector
-      revision: a61cf36b018d58f57db79c1f43d90d3cc5d2cbdc
+      revision: 8a27b6cd63603a55c572854a1f99401c97383764
       path: modules/prospector-zmk-module
 
     # ZMK modules
@@ -58,6 +62,14 @@ manifest:
     - name: zmk-unicode
       path: modules/zmk/unicode
       revision: 1a6dbc797a46c4a61c3c71a7a9d013a5d5aee49e # main (4/19/2026)
+    - name: oskey
+      remote: mentaldesk
+      revision: 78658510090f60a63cbaf551145c66ad722d2980
+      path: modules/zmk/oskey
+    - name: zmk-rgbled-widget
+      remote: caksoylar
+      revision: e6b467792a1dabef8cfa5c9fd26bfefc9c16662b
+      path: modules/zmk/rgbled-widget
 
     # Only source necessary Zephyr modules. Remove this entire section to restore
     # the default (needed for less common hardware).

@@ -4,6 +4,8 @@
     geist_totem_layout: geist_totem_layout {
         compatible = "zmk,physical-layout";
         display-name = "Default";
+        kscan = <&kscan0>;
+        transform = <&default_transform>;
 
         keys  //                     w   h    x    y     rot   rx   ry
             = <&key_physical_attrs 105 100   77  151 (-1000)  130  201>

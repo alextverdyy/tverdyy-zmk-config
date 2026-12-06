@@ -5,15 +5,31 @@
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/outputs.h>
+#include <dt-bindings/zmk/oskey.h>
+#include <behaviors/oskey.dtsi>
 
-#define DEF     0
-#define MAC     1
-#define NAV     2
-#define NAV_MAC 3
-#define FN      4
-#define NUM     5
-#define SYM     6
-#define SYS     7
+#ifdef HAS_RGBLED
+  #include <behaviors/rgbled_widget.dtsi>
+  #define IND_BAT &ind_bat
+  #define IND_CON &ind_con
+#else
+  #define IND_BAT ___
+  #define IND_CON ___
+#endif
+
+#ifdef HAS_STUDIO
+  #define STUDIO_UL &studio_unlock
+#else
+  #define STUDIO_UL ___
+#endif
+
+#define DEF   0
+#define NAV   1
+#define FN    2
+#define NUM   3
+#define SYM   4
+#define MOUSE 5
+#define SYS   6
 
 #define XXX &none
 #define ___ &trans
@@ -67,10 +83,39 @@ MAKE_HRM(hmr, &kp, &kp, KEYS_L THUMBS) // Right-hand HRMs.
   MAKE_HRM(hm_combo_##NAME, &kp, TAP, SIDE THUMBS)                             \
   ZMK_COMBO_6(NAME, &hm_combo_##NAME HOLD 0, POS, LAYERS, COMBO_MS, IDLE_MS)
 
-/* Combos, leader key sequences */
+/* Combos, leader key sequences, mouse pointing */
 
 #include "combos.dtsi" // Must be sourced after HRM-combo hack.
 #include "leader.dtsi"
+#include "mouse.dtsi"
+
+/* OS-aware behaviors & BT+OS macros */
+
+/ {
+  behaviors {
+    ok_del_bwd: os_key_delete_word_backward {
+      compatible = "zmk,behavior-os-key";
+      #binding-cells = <0>;
+      bindings = <&kp LC(BSPC)>, <&kp LA(BSPC)>, <&kp LC(BSPC)>;
+    };
+
+    ok_del_fwd: os_key_delete_word_forward {
+      compatible = "zmk,behavior-os-key";
+      #binding-cells = <0>;
+      bindings = <&kp LC(DEL)>, <&kp LA(DEL)>, <&kp LC(DEL)>;
+    };
+
+    ok_swp_mod: os_key_swapper_mod {
+      compatible = "zmk,behavior-os-key";
+      #binding-cells = <0>;
+      bindings = <&kt LALT>, <&kt LGUI>, <&kt LALT>;
+    };
+  };
+};
+
+ZMK_MACRO(bt_lin, bindings = <&bt BT_SEL 0>, <&os_sel OS_LIN>; wait-ms = <10>; tap-ms = <5>;)
+ZMK_MACRO(bt_mac, bindings = <&bt BT_SEL 1>, <&os_sel OS_MAC>; wait-ms = <10>; tap-ms = <5>;)
+ZMK_MACRO(bt_win, bindings = <&bt BT_SEL 2>, <&os_sel OS_WIN>; wait-ms = <10>; tap-ms = <5>;)
 
 /* Nav cluster */
 
@@ -83,29 +128,19 @@ MAKE_HRM(hmr, &kp, &kp, KEYS_L THUMBS) // Right-hand HRMs.
 
 &mt { MT_CORE };
 
-ZMK_HOLD_TAP(mt_home, bindings = <&masked_home>, <&kp>; MT_CORE)
-ZMK_HOLD_TAP(mt_end, bindings = <&masked_end>, <&kp>; MT_CORE)
+ZMK_HOLD_TAP(mt_home,      bindings = <&ok_line_start>, <&kp>; MT_CORE)
+ZMK_HOLD_TAP(mt_end,       bindings = <&ok_line_end>,   <&kp>; MT_CORE)
+ZMK_HOLD_TAP(mt_doc_start, bindings = <&ok_doc_start>,  <&kp>; MT_CORE)
+ZMK_HOLD_TAP(mt_doc_end,   bindings = <&ok_doc_end>,    <&kp>; MT_CORE)
+ZMK_HOLD_TAP(mt_bspc,      bindings = <&ok_del_bwd>,    <&kp>; MT_CORE)
+ZMK_HOLD_TAP(mt_del,       bindings = <&ok_del_fwd>,    <&kp>; MT_CORE)
 
-#define NAV_LEFT_LIN  &mt_home 0   LEFT  // Tap: left  | Long-tap: start of line.
-#define NAV_RIGHT_LIN &mt_end 0    RIGHT // Tap: right | Long-tap: end   of line.
-#define NAV_DOWN_LIN  &mt LC(END)  DOWN  // Tap: down  | Long-tap: end   of doc.
-#define NAV_UP_LIN    &mt LC(HOME) UP    // Tap: up    | Long-tap: start of doc.
-#define NAV_BSPC_LIN  &mt LC(BSPC) BSPC  // Tap: bspc  | Long-tap: delete word bwd.
-#define NAV_DEL_LIN   &mt LC(DEL)  DEL   // Tap: del   | Long-tap: delete word fwd.
-
-#define NAV_LEFT_MAC  &mt LG(LEFT)  LEFT  // Tap: left  | Long-tap: start of line.
-#define NAV_RIGHT_MAC &mt LG(RIGHT) RIGHT // Tap: right | Long-tap: end   of line.
-#define NAV_DOWN_MAC  &mt LG(DOWN)  DOWN  // Tap: down  | Long-tap: end   of doc.
-#define NAV_UP_MAC    &mt LG(UP)    UP    // Tap: up    | Long-tap: start of doc.
-#define NAV_BSPC_MAC  &mt LA(BSPC)  BSPC  // Tap: bspc  | Long-tap: delete word bwd.
-#define NAV_DEL_MAC   &mt LA(DEL)   DEL   // Tap: del   | Long-tap: delete word fwd.
-
-// Mask CTRL on left/right hold to avoid accidental jumps to start/end of doc.
-#define MASK_MODS(NAME, MODS, BINDING)                                         \
-  ZMK_MOD_MORPH(NAME, bindings = <BINDING>, <BINDING>; mods = <MODS>;)
-
-MASK_MODS(masked_home, (MOD_LCTL), &kp HOME)
-MASK_MODS(masked_end,  (MOD_LCTL), &kp END)
+#define NAV_LEFT  &mt_home      0 LEFT  // Tap: left  | Long-tap: start of line.
+#define NAV_RIGHT &mt_end       0 RIGHT // Tap: right | Long-tap: end   of line.
+#define NAV_UP    &mt_doc_start 0 UP    // Tap: up    | Long-tap: start of doc.
+#define NAV_DOWN  &mt_doc_end   0 DOWN  // Tap: down  | Long-tap: end   of doc.
+#define NAV_BSPC  &mt_bspc      0 BSPC  // Tap: bspc  | Long-tap: delete word bwd.
+#define NAV_DEL   &mt_del       0 DEL   // Tap: del   | Long-tap: delete word fwd.
 
 /* Magic-shift & auto-layers */
 
@@ -125,7 +160,7 @@ ZMK_ADAPTIVE_KEY(
       max-prior-idle-ms = <1200>;
       strict-modifiers;
     };)
-&caps_word { // Mods deactivate caps-word, requires PR #1451. [TODO: rebase]
+&caps_word { // Mods deactivate caps-word, requires PR #1451.
   /delete-property/ ignore-modifiers;
 };
 
@@ -136,13 +171,17 @@ ZMK_HOLD_TAP(smart_num, bindings = <&mo>, <&num_dance>; flavor = "balanced";
 ZMK_TAP_DANCE(num_dance, bindings = <&num_word NUM>, <&sl NUM>;
               tapping-term-ms = <200>;)
 
+// Smart-mouse, requires tri-state module.
+ZMK_TRI_STATE(
+    smart_mouse, bindings = <&tog MOUSE>, <&none>, <&tog MOUSE>;
+    ignored-key-positions = <LT1 LT2>;
+    ignored-layers = <MOUSE NAV FN>;)
+
 /* Custom behaviors */
 
-// One-handed Alt+Tab and Gui+Tab swappers, require tri-state module.
-ZMK_TRI_STATE(swapper_alt, bindings = <&kt LALT>, <&kp TAB>, <&kt LALT>;
-              ignored-key-positions = <LT2 RM0 RM1 RM2 RM3>;)
-ZMK_TRI_STATE(swapper_gui, bindings = <&kt LGUI>, <&kp TAB>, <&kt LGUI>;
-              ignored-key-positions = <LT2 RM0 RM1 RM2 RM3>;)
+// OS-aware one-handed app swapper, requires tri-state + oskey modules.
+ZMK_TRI_STATE(swapper, bindings = <&ok_swp_mod>, <&kp TAB>, <&ok_swp_mod>;
+              ignored-key-positions = <LT2 RT2 RM1 RM2 RM3>;)
 
 // Define mod-morph with a *single* mod trigger for less repetition.
 #define SIMPLE_MORPH(NAME, MOD, BINDING1, BINDING2)                            \
@@ -195,8 +234,7 @@ ZMK_MACRO(leader_sft, bindings = <&sk LSHFT &leader>;)
 
 /* Keymap */
 
-ZMK_CONDITIONAL_LAYER(nav_mac, MAC NAV, NAV_MAC) // MAC + NAV --> NAV_MAC.
-ZMK_CONDITIONAL_LAYER(sys, NAV FN, SYS)          // NAV + FN  --> SYS.
+ZMK_CONDITIONAL_LAYER(sys, NAV FN, SYS) // NAV + FN --> SYS.
 
 #ifndef ZMK_BASE_LAYER
   #define ZMK_BASE_LAYER(name, LT, RT, LM, RM, LB, RB, LH, RH)                 \
@@ -225,55 +263,23 @@ ZMK_BASE_LAYER(Base,
 )
 // ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 
-ZMK_BASE_LAYER(Mac,
-// ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-//label= "MAC"                               ;
-// ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-// Transparent OS-mode flag toggled from SYS; enables NAV_MAC + macOS combos.
-                ___           ___           ___           ___           ___             , ___           ___           ___           ___           ___           ,
-                ___           ___           ___           ___           ___             , ___           ___           ___           ___           ___           ,
-                ___           ___           ___           ___           ___             , ___           ___           ___           ___           ___           ,
-                                                          ___           ___             , ___           ___
-)
-// ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-
 ZMK_BASE_LAYER(Nav,
 // ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 //label= "NAV"                               ;
 // ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮   ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-// │   LA(F4)    │  LG(TILDE)  │  LS(TAB)    │ Swapper Alt │ Swapper Gui │   │   PG_UP     │  NAV_BSPC   │   PG_DN     │   NAV_DEL   │     ___     │
+// │  OK_QUIT    │  LG(GRAVE)  │  LS(TAB)    │  SWAPPER    │  OK_CLOSE   │   │   PG_UP     │  NAV_BSPC   │   NAV_UP    │   NAV_DEL   │     ___     │
 // ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-// │    LCTRL    │    LALT     │    LGUI     │    LSHFT    │     ___     │   │  NAV_LEFT   │  NAV_DOWN   │   NAV_UP    │  NAV_RIGHT  │     RET     │
+// │    LCTRL    │    LALT     │    LGUI     │    LSHFT    │     ___     │   │   PG_DN     │  NAV_LEFT   │  NAV_DOWN   │  NAV_RIGHT  │     RET     │
 // ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-// │    UNDO     │    REDO     │    COPY     │    PASTE    │    TMUX     │   │     INS     │     TAB     │     ___     │     ___     │     ___     │
+// │  OK_UNDO    │  OK_REDO    │  OK_COPY    │  OK_PASTE   │    TMUX     │   │     INS     │     TAB     │     ___     │     ___     │     ___     │
 // ╰─────────────┴─────────────┴─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┴─────────────┴─────────────╯
 //                                           │     ___     │     ___     │   │     ___     │   CANCEL    │
 //                                           ╰─────────────┴─────────────╯   ╰─────────────┴─────────────╯
-                &kp LA(F4)    &kp LG(TILDE) &kp LS(TAB)   &swapper_alt  &swapper_gui    , &kp PG_UP     NAV_BSPC_LIN  &kp PG_DN     NAV_DEL_LIN   ___           ,
-                &sk LCTRL     &sk LALT      &sk LGUI      &sk LSHFT     ___             , NAV_LEFT_LIN  NAV_DOWN_LIN  NAV_UP_LIN    NAV_RIGHT_LIN &kp RET       ,
-                &kp LC(Z)     &kp LC(LS(Z)) &kp LC(C)     &kp LC(V)     TMUX            , &kp INS       &kp TAB       ___           ___           ___           ,
+                &ok_quit      &kp LG(GRAVE) &kp LS(TAB)   &swapper      &ok_close       , &kp PG_UP     NAV_BSPC      NAV_UP        NAV_DEL       ___           ,
+                &sk LCTRL     &sk LALT      &sk LGUI      &sk LSHFT     ___             , &kp PG_DN     NAV_LEFT      NAV_DOWN      NAV_RIGHT     &kp RET       ,
+                &ok_undo      &ok_redo      &ok_copy      &ok_paste     TMUX            , &kp INS       &kp TAB       ___           ___           ___           ,
                                                           ___           ___             , ___           CANCEL
-)
-// ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
-
-ZMK_BASE_LAYER(NMac,
-// ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-//label= "NMac"                              ;
-// ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-// ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮   ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-// │    LG(Q)    │  LG(GRAVE)  │     ___     │ Swapper Gui │ Swapper Alt │   │     ___     │  MAC_BSPC   │     ___     │   MAC_DEL   │     ___     │
-// ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-// │     ___     │     ___     │     ___     │     ___     │     ___     │   │  MAC_LEFT   │  MAC_DOWN   │   MAC_UP    │  MAC_RIGHT  │     ___     │
-// ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-// │  MAC_UNDO   │  MAC_REDO   │  MAC_COPY   │  MAC_PASTE  │     ___     │   │     ___     │     ___     │     ___     │     ___     │     ___     │
-// ╰─────────────┴─────────────┴─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┴─────────────┴─────────────╯
-//                                           │     ___     │     ___     │   │     ___     │     ___     │
-//                                           ╰─────────────┴─────────────╯   ╰─────────────┴─────────────╯
-                &kp LG(Q)     &kp LG(GRAVE) ___           &swapper_gui  &swapper_alt    , ___           NAV_BSPC_MAC  ___           NAV_DEL_MAC   ___           ,
-                ___           ___           ___           ___           ___             , NAV_LEFT_MAC  NAV_DOWN_MAC  NAV_UP_MAC    NAV_RIGHT_MAC ___           ,
-                &kp LG(Z)     &kp LG(LS(Z)) &kp LG(C)     &kp LG(V)     ___             , ___           ___           ___           ___           ___           ,
-                                                          ___           ___             , ___           ___
 )
 // ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 
@@ -337,22 +343,42 @@ ZMK_BASE_LAYER(Sym,
 )
 // ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 
+ZMK_BASE_LAYER(Mous,
+// ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+//label= "MOUS"                              ;
+// ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮   ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
+// │     MB4     │     MB5     │    MCLK     │    LCLK     │    RCLK     │   │     ___     │   PG_UP     │   MS_UP     │   PG_DN     │     ___     │
+// ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
+// │   WH_LEFT   │   WH_DOWN   │    WH_UP    │  WH_RIGHT   │     ___     │   │   WH_LEFT   │   MS_LEFT   │   MS_DOWN   │  MS_RIGHT   │  WH_RIGHT   │
+// ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
+// │     MB1     │     MB2     │     MB3     │     ___     │    MCLK     │   │     ___     │    LCLK     │    MCLK     │    RCLK     │     ___     │
+// ╰─────────────┴─────────────┴─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┴─────────────┴─────────────╯
+//                                           │     ___     │     ___     │   │    WH_UP    │   WH_DOWN   │
+//                                           ╰─────────────┴─────────────╯   ╰─────────────┴─────────────╯
+                &mkp MB4      &mkp MB5      &mkp MCLK     &mkp LCLK     &mkp RCLK       , ___           &kp PG_UP     U_MS_U        &kp PG_DN     ___           ,
+                U_WH_L        U_WH_D        U_WH_U        U_WH_R        ___             , U_WH_L        U_MS_L        U_MS_D        U_MS_R        U_WH_R        ,
+                &mkp MB1      &mkp MB2      &mkp MB3      ___           &mkp MCLK       , ___           &mkp LCLK     &mkp MCLK     &mkp RCLK     ___           ,
+                                                          ___           ___             , U_WH_U        U_WH_D
+)
+// ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+
 ZMK_BASE_LAYER(Sys,
 // ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
 //label= "SYS"                               ;
 // ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮   ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
-// │  BT_SEL 0   │  BT_SEL 1   │  BT_SEL 2   │  BT_SEL 3   │   BT_CLR    │   │     ___     │     ___     │     ___     │     ___     │     ___     │
+// │   BT_LIN    │   BT_MAC    │   BT_WIN    │  BT_SEL 3   │   BT_CLR    │   │   OS_LIN    │   OS_MAC    │   OS_WIN    │  IND_BAT    │  IND_CON    │
 // ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
 // │   OUT_USB   │   OUT_BLE   │   BT_PRV    │   BT_NXT    │ BOOTLOADER  │   │ BOOTLOADER  │     ___     │     ___     │     ___     │     ___     │
 // ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-// │     ___     │     ___     │     ___     │     ___     │  SYS_RESET  │   │  SYS_RESET  │   TOG MAC   │     ___     │     ___     │     ___     │
+// │  STUDIO_UL  │     ___     │     ___     │     ___     │  SYS_RESET  │   │  SYS_RESET  │     ___     │     ___     │     ___     │     ___     │
 // ╰─────────────┴─────────────┴─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┴─────────────┴─────────────╯
 //                                           │     ___     │     ___     │   │     ___     │     ___     │
 //                                           ╰─────────────┴─────────────╯   ╰─────────────┴─────────────╯
-                &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_CLR      , ___           ___           ___           ___           ___           ,
+                &bt_lin       &bt_mac       &bt_win       &bt BT_SEL 3  &bt BT_CLR      , &os_sel OS_LIN &os_sel OS_MAC &os_sel OS_WIN IND_BAT     IND_CON       ,
                 &out OUT_USB  &out OUT_BLE  &bt BT_PRV    &bt BT_NXT    &bootloader     , &bootloader   ___           ___           ___           ___           ,
-                ___           ___           ___           ___           &sys_reset      , &sys_reset    &tog MAC      ___           ___           ___           ,
+                STUDIO_UL     ___           ___           ___           &sys_reset      , &sys_reset    ___           ___           ___           ___           ,
                                                           ___           ___             , ___           ___
 )
 
