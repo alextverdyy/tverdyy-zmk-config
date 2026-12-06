@@ -2,8 +2,8 @@
 
 Unified ZMK configuration sharing a 34-key core layout ([`config/base.keymap`](config/base.keymap)) across both of my split keyboards, plus a standalone **Prospector Scanner** ([`t-ogura/prospector-zmk-module`](https://github.com/t-ogura/prospector-zmk-module) `v2.2.3`) that monitors both keyboards passively over BLE status advertisements:
 
-- **Totem** (38 keys, direct BLE split with `totem_left` as Central, `xiao_ble//zmk`): [`config/totem.keymap`](config/totem.keymap) & [`config/totem.conf`](config/totem.conf)
-- **Ferris Sweep / Cradio** (34 keys, `cradio_left` as Central, `nice_nano@2.0.0//zmk`): [`config/cradio.keymap`](config/cradio.keymap) & [`config/cradio.conf`](config/cradio.conf)
+- **Totem** (38 keys, direct BLE split with `totem_left` as Central, `xiao_ble//zmk`): [`config/totem.keymap`](config/totem.keymap), [`config/totem_left.conf`](config/totem_left.conf) & [`config/totem_right.conf`](config/totem_right.conf)
+- **Ferris Sweep / Cradio** (34 keys, `cradio_left` as Central, `nice_nano@2.0.0//zmk`): [`config/cradio.keymap`](config/cradio.keymap), [`config/cradio_left.conf`](config/cradio_left.conf) & [`config/cradio_right.conf`](config/cradio_right.conf)
 - **Prospector Scanner** (standalone non-touch status display, `xiao_ble//zmk`): [`config/prospector_scanner.conf`](config/prospector_scanner.conf) & [`config/prospector_scanner.keymap`](config/prospector_scanner.keymap)
 
 ## Quick reference
