@@ -30,6 +30,39 @@ MOD_ALT = 2
 MOD_GUI = 4
 MOD_SHF = 8
 
+LV_SYM_RE = re.compile(r"\{(LV_SYMBOL_[A-Z0-9_]+)\}")
+
+ALLOWED_LV_SYMBOLS = {
+    "LV_SYMBOL_POWER",
+    "LV_SYMBOL_CLOSE",
+    "LV_SYMBOL_LOOP",
+    "LV_SYMBOL_COPY",
+    "LV_SYMBOL_PASTE",
+    "LV_SYMBOL_UP",
+    "LV_SYMBOL_DOWN",
+    "LV_SYMBOL_LEFT",
+    "LV_SYMBOL_RIGHT",
+    "LV_SYMBOL_BACKSPACE",
+    "LV_SYMBOL_NEW_LINE",
+    "LV_SYMBOL_IMAGE",
+    "LV_SYMBOL_PREV",
+    "LV_SYMBOL_NEXT",
+    "LV_SYMBOL_PLAY",
+    "LV_SYMBOL_PAUSE",
+    "LV_SYMBOL_MUTE",
+    "LV_SYMBOL_VOLUME_MAX",
+    "LV_SYMBOL_VOLUME_MID",
+    "LV_SYMBOL_EYE_OPEN",
+    "LV_SYMBOL_BLUETOOTH",
+    "LV_SYMBOL_USB",
+    "LV_SYMBOL_TRASH",
+    "LV_SYMBOL_BATTERY_FULL",
+    "LV_SYMBOL_WIFI",
+    "LV_SYMBOL_UPLOAD",
+    "LV_SYMBOL_REFRESH",
+    "LV_SYMBOL_SETTINGS",
+}
+
 MACRO_TOKENS = {
     "___",
     "XXX",
@@ -97,27 +130,27 @@ KEY_SHORT = {
     "COLON": ":",
     "FSLH": "/",
     "SPACE": "SPC",
-    "RET": "RET",
-    "BSPC": "BS",
+    "RET": "{LV_SYMBOL_NEW_LINE}",
+    "BSPC": "{LV_SYMBOL_BACKSPACE}",
     "DEL": "DEL",
     "TAB": "TAB",
     "ESC": "ESC",
     "INS": "INS",
-    "PG_UP": "PGU",
-    "PG_DN": "PGD",
-    "PSCRN": "PSC",
-    "C_PREV": "|<",
-    "C_NEXT": ">|",
-    "C_VOL_UP": "V+",
-    "C_VOL_DN": "V-",
+    "PG_UP": "PG\\n{LV_SYMBOL_UP}",
+    "PG_DN": "PG\\n{LV_SYMBOL_DOWN}",
+    "PSCRN": "{LV_SYMBOL_IMAGE}",
+    "C_PREV": "{LV_SYMBOL_PREV}",
+    "C_NEXT": "{LV_SYMBOL_NEXT}",
+    "C_VOL_UP": "{LV_SYMBOL_VOLUME_MAX}",
+    "C_VOL_DN": "{LV_SYMBOL_VOLUME_MID}",
     "C_BRI_UP": "B+",
     "C_BRI_DN": "B-",
-    "C_PP": "PP",
-    "C_MUTE": "MUT",
-    "LEFT": "LT",
-    "DOWN": "DN",
-    "UP": "UP",
-    "RIGHT": "RT",
+    "C_PP": "{LV_SYMBOL_PLAY}{LV_SYMBOL_PAUSE}",
+    "C_MUTE": "{LV_SYMBOL_MUTE}",
+    "LEFT": "{LV_SYMBOL_LEFT}",
+    "DOWN": "{LV_SYMBOL_DOWN}",
+    "UP": "{LV_SYMBOL_UP}",
+    "RIGHT": "{LV_SYMBOL_RIGHT}",
 }
 
 MOD_HINT = {
@@ -136,55 +169,55 @@ DIRECT_MAP = {
     "XXX": ("", KM_TRANS, 0),
     "MAGIC_SHIFT": ("SHF\\nRPT", KM_MOD, MOD_SHF),
     "SMART_NUM": ("NUM", KM_LAYER, 0),
-    "NAV_LEFT": ("LT\\n<<", KM_ACTION, 0),
-    "NAV_RIGHT": ("RT\\n>>", KM_ACTION, 0),
-    "NAV_UP": ("UP\\n^^", KM_ACTION, 0),
-    "NAV_DOWN": ("DN\\nvv", KM_ACTION, 0),
-    "NAV_BSPC": ("BS\\nW", KM_ACTION, 0),
+    "NAV_LEFT": ("{LV_SYMBOL_LEFT}\\n<<", KM_ACTION, 0),
+    "NAV_RIGHT": ("{LV_SYMBOL_RIGHT}\\n>>", KM_ACTION, 0),
+    "NAV_UP": ("{LV_SYMBOL_UP}\\n^^", KM_ACTION, 0),
+    "NAV_DOWN": ("{LV_SYMBOL_DOWN}\\nvv", KM_ACTION, 0),
+    "NAV_BSPC": ("{LV_SYMBOL_BACKSPACE}\\nW", KM_ACTION, 0),
     "NAV_DEL": ("DL\\nW", KM_ACTION, 0),
-    "CANCEL": ("CNC", KM_ACTION, 0),
-    "DSK_PREV": ("D<\\nS", KM_MOD, MOD_SHF),
-    "VOL_DOWN": ("V-\\nG", KM_MOD, MOD_GUI),
-    "DSK_NEXT": ("D>\\nA", KM_MOD, MOD_ALT),
+    "CANCEL": ("{LV_SYMBOL_CLOSE}", KM_ACTION, 0),
+    "DSK_PREV": ("D{LV_SYMBOL_LEFT}\\nS", KM_MOD, MOD_SHF),
+    "VOL_DOWN": ("{LV_SYMBOL_VOLUME_MID}\\nG", KM_MOD, MOD_GUI),
+    "DSK_NEXT": ("D{LV_SYMBOL_RIGHT}\\nA", KM_MOD, MOD_ALT),
     "BRI_DOWN": ("B-\\nC", KM_MOD, MOD_CTL),
     "PIN_WIN": ("PN\\nW", KM_ACTION, 0),
     "PIN_APP": ("PN\\nA", KM_ACTION, 0),
-    "DSK_MGR": ("OVR", KM_ACTION, 0),
+    "DSK_MGR": ("{LV_SYMBOL_EYE_OPEN}", KM_ACTION, 0),
     "TMUX": ("^S", KM_ACTION, 0),
-    "U_MS_U": ("M^", KM_ACTION, 0),
-    "U_MS_D": ("Mv", KM_ACTION, 0),
-    "U_MS_L": ("M<", KM_ACTION, 0),
-    "U_MS_R": ("M>", KM_ACTION, 0),
-    "U_WH_U": ("W^", KM_ACTION, 0),
-    "U_WH_D": ("Wv", KM_ACTION, 0),
-    "U_WH_L": ("W<", KM_ACTION, 0),
-    "U_WH_R": ("W>", KM_ACTION, 0),
-    "IND_BAT": ("BAT", KM_ACTION, 0),
-    "IND_CON": ("CON", KM_ACTION, 0),
-    "STUDIO_UL": ("STU", KM_ACTION, 0),
+    "U_MS_U": ("M\\n{LV_SYMBOL_UP}", KM_ACTION, 0),
+    "U_MS_D": ("M\\n{LV_SYMBOL_DOWN}", KM_ACTION, 0),
+    "U_MS_L": ("M\\n{LV_SYMBOL_LEFT}", KM_ACTION, 0),
+    "U_MS_R": ("M\\n{LV_SYMBOL_RIGHT}", KM_ACTION, 0),
+    "U_WH_U": ("W\\n{LV_SYMBOL_UP}", KM_ACTION, 0),
+    "U_WH_D": ("W\\n{LV_SYMBOL_DOWN}", KM_ACTION, 0),
+    "U_WH_L": ("W\\n{LV_SYMBOL_LEFT}", KM_ACTION, 0),
+    "U_WH_R": ("W\\n{LV_SYMBOL_RIGHT}", KM_ACTION, 0),
+    "IND_BAT": ("{LV_SYMBOL_BATTERY_FULL}", KM_ACTION, 0),
+    "IND_CON": ("{LV_SYMBOL_WIFI}", KM_ACTION, 0),
+    "STUDIO_UL": ("{LV_SYMBOL_SETTINGS}", KM_ACTION, 0),
     "&comma_morph": (",\\n;<", KM_NORMAL, 0),
     "&dot_morph": (".\\n:>", KM_NORMAL, 0),
     "&qexcl": ("?\\n!", KM_NORMAL, 0),
-    "&swapper": ("SWP", KM_ACTION, 0),
-    "&ok_quit": ("QUT", KM_ACTION, 0),
-    "&ok_close": ("CLS", KM_ACTION, 0),
+    "&swapper": ("{LV_SYMBOL_LOOP}", KM_ACTION, 0),
+    "&ok_quit": ("{LV_SYMBOL_POWER}", KM_ACTION, 0),
+    "&ok_close": ("{LV_SYMBOL_CLOSE}", KM_ACTION, 0),
     "&ok_undo": ("UND", KM_ACTION, 0),
     "&ok_redo": ("RDO", KM_ACTION, 0),
-    "&ok_copy": ("CPY", KM_ACTION, 0),
-    "&ok_paste": ("PST", KM_ACTION, 0),
-    "&bt_lin": ("B0\\nLN", KM_ACTION, 0),
-    "&bt_mac": ("B1\\nMC", KM_ACTION, 0),
-    "&bt_win": ("B2\\nWN", KM_ACTION, 0),
-    "&bt BT_CLR": ("BT\\nCL", KM_ACTION, 0),
-    "&bt BT_PRV": ("BT\\n<P", KM_ACTION, 0),
-    "&bt BT_NXT": ("BT\\n>N", KM_ACTION, 0),
-    "&out OUT_USB": ("USB", KM_ACTION, 0),
-    "&out OUT_BLE": ("BLE", KM_ACTION, 0),
-    "&bootloader": ("BOT", KM_ACTION, 0),
-    "&sys_reset": ("RST", KM_ACTION, 0),
+    "&ok_copy": ("{LV_SYMBOL_COPY}", KM_ACTION, 0),
+    "&ok_paste": ("{LV_SYMBOL_PASTE}", KM_ACTION, 0),
+    "&bt_lin": ("{LV_SYMBOL_BLUETOOTH}0\\nLN", KM_ACTION, 0),
+    "&bt_mac": ("{LV_SYMBOL_BLUETOOTH}1\\nMC", KM_ACTION, 0),
+    "&bt_win": ("{LV_SYMBOL_BLUETOOTH}2\\nWN", KM_ACTION, 0),
+    "&bt BT_CLR": ("{LV_SYMBOL_TRASH}\\nBT", KM_ACTION, 0),
+    "&bt BT_PRV": ("{LV_SYMBOL_BLUETOOTH}\\n{LV_SYMBOL_LEFT}", KM_ACTION, 0),
+    "&bt BT_NXT": ("{LV_SYMBOL_BLUETOOTH}\\n{LV_SYMBOL_RIGHT}", KM_ACTION, 0),
+    "&out OUT_USB": ("{LV_SYMBOL_USB}", KM_ACTION, 0),
+    "&out OUT_BLE": ("{LV_SYMBOL_BLUETOOTH}", KM_ACTION, 0),
+    "&bootloader": ("{LV_SYMBOL_UPLOAD}", KM_ACTION, 0),
+    "&sys_reset": ("{LV_SYMBOL_REFRESH}", KM_ACTION, 0),
     "&lt_spc NAV 0": ("SPC\\nNAV", KM_LAYER, 0),
-    "&lt FN RET": ("RET\\nFN", KM_LAYER, 0),
-    "&lt_bspc SYM 0": ("BS\\nSYM", KM_LAYER, 0),
+    "&lt FN RET": ("{LV_SYMBOL_NEW_LINE}\\nFN", KM_LAYER, 0),
+    "&lt_bspc SYM 0": ("{LV_SYMBOL_BACKSPACE}\\nSYM", KM_LAYER, 0),
 }
 
 
@@ -255,7 +288,7 @@ def binding_to_entry(tok: str) -> tuple[str, int, int]:
         return (short_key(parts[1]), KM_ACTION, 0)
 
     if beh == "&bt" and len(parts) == 3 and parts[1] == "BT_SEL":
-        return (f"BT{parts[2]}", KM_ACTION, 0)
+        return (f"{{LV_SYMBOL_BLUETOOTH}}{parts[2]}", KM_ACTION, 0)
 
     if beh == "&os_sel" and len(parts) == 2:
         return (parts[1].replace("OS_", ""), KM_ACTION, 0)
@@ -327,9 +360,13 @@ def parse_layers() -> list[tuple[str, list[tuple[str, int, int]]]]:
             else:
                 entries.append(binding_to_entry(tok))
 
-        # Verify pure ASCII (LVGL montserrat_10 safety)
+        # Verify pure ASCII outside whitelisted {LV_SYMBOL_*} placeholders
         for lbl, _, _ in entries:
-            raw = lbl.replace("\\n", "\n").replace("\\\\", "\\")
+            for sym in LV_SYM_RE.findall(lbl):
+                if sym not in ALLOWED_LV_SYMBOLS:
+                    raise ValueError(f"Unsupported LVGL symbol {sym!r} in label {lbl!r}")
+            stripped = LV_SYM_RE.sub("", lbl)
+            raw = stripped.replace("\\n", "\n").replace("\\\\", "\\")
             for ch in raw:
                 if ch != "\n" and not (0x20 <= ord(ch) <= 0x7E):
                     raise ValueError(f"Non-ASCII char {ch!r} in label {lbl!r}")
@@ -338,12 +375,28 @@ def parse_layers() -> list[tuple[str, list[tuple[str, int, int]]]]:
     return parsed
 
 
+def format_c_label(lbl: str) -> str:
+    """Format a label containing {LV_SYMBOL_*} tokens into a C string expression."""
+    if lbl == "":
+        return '""'
+    parts = LV_SYM_RE.split(lbl)
+    tokens: list[str] = []
+    for idx, part in enumerate(parts):
+        if idx % 2 == 1:
+            tokens.append(part)
+        elif part:
+            escaped = part.replace('"', '\\"')
+            tokens.append(f'"{escaped}"')
+    return " ".join(tokens) if tokens else '""'
+
+
 def format_c_header(layers: list[tuple[str, list[tuple[str, int, int]]]]) -> str:
     lines = [
         "/* Auto-generated by tverdyy-zmk-config/scripts/gen_prospector_keymap.py. */",
         "#pragma once",
         "",
         "#include <stdint.h>",
+        "#include <lvgl.h>",
         "",
         f"#define KM_LAYER_COUNT {len(layers)}",
         "#define KM_KEY_COUNT 38",
@@ -377,8 +430,8 @@ def format_c_header(layers: list[tuple[str, list[tuple[str, int, int]]]]) -> str
         lines.append(f"    /* {name} */")
         lines.append("    {")
         for idx, (lbl, kind, mod_mask) in enumerate(entries):
-            c_lbl = lbl.replace('"', '\\"')
-            lines.append(f'        {{ "{c_lbl}", {kind}, 0x{mod_mask:02x} }}, /* {idx} */')
+            c_expr = format_c_label(lbl)
+            lines.append(f"        {{ {c_expr}, {kind}, 0x{mod_mask:02x} }}, /* {idx} */")
         lines.append("    },")
     lines.append("};")
     lines.append("")
