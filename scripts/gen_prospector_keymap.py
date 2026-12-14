@@ -218,6 +218,11 @@ DIRECT_MAP = {
     "&lt_spc NAV 0": ("SPC\\nNAV", KM_LAYER, 0),
     "&lt FN RET": ("{LV_SYMBOL_NEW_LINE}\\nFN", KM_LAYER, 0),
     "&lt_bspc SYM 0": ("{LV_SYMBOL_BACKSPACE}\\nSYM", KM_LAYER, 0),
+    "&tog GAME": ("GAME", KM_LAYER, 0),
+    "&mo NUM": ("NUM", KM_LAYER, 0),
+    "&kp LSHFT": ("SHF", KM_MOD, MOD_SHF),
+    "&kp LCTRL": ("CTL", KM_MOD, MOD_CTL),
+    "&kp LALT": ("ALT", KM_MOD, MOD_ALT),
 }
 
 
@@ -298,10 +303,10 @@ def binding_to_entry(tok: str) -> tuple[str, int, int]:
 
 def parse_layers() -> list[tuple[str, list[tuple[str, int, int]]]]:
     text = BASE_KEYMAP.read_text()
-    pattern = re.compile(r"^ZMK_BASE_LAYER\(\s*([A-Za-z0-9_]+)\s*,(.*?)^\)\s*$", re.M | re.S)
+    pattern = re.compile(r"^ZMK_(?:BASE|GAME)_LAYER\(\s*([A-Za-z0-9_]+)\s*,(.*?)^\)\s*$", re.M | re.S)
     matches = pattern.findall(text)
-    if len(matches) != 7:
-        raise RuntimeError(f"Expected 7 layers in {BASE_KEYMAP}, found {len(matches)}")
+    if len(matches) != 8:
+        raise RuntimeError(f"Expected 8 layers in {BASE_KEYMAP}, found {len(matches)}")
 
     totem_text = TOTEM_KEYMAP.read_text()
     if "&kp LC(S)" not in totem_text or "SMART_NUM" not in totem_text:
@@ -334,23 +339,24 @@ def parse_layers() -> list[tuple[str, list[tuple[str, int, int]]]]:
         lh, rh = row_halves[3]
 
         # Exact 38-key Totem order
+        is_game = name.upper() == "GAME"
         ordered_38 = (
             lt
             + rt
             + lm
             + rm
-            + ["&kp LC(S)"]
+            + ["&tog GAME" if is_game else "&kp LC(S)"]
             + lb
             + rb
             + ["&kp TAB", "&kp ESC"]
             + lh
             + rh
-            + ["SMART_NUM"]
+            + ["&mo NUM" if is_game else "SMART_NUM"]
         )
         entries = []
         for idx, tok in enumerate(ordered_38):
             if idx == 20:
-                entries.append(("^S", KM_ACTION, 0))
+                entries.append(("EXIT", KM_LAYER, 0) if is_game else ("^S", KM_ACTION, 0))
             elif idx == 31:
                 entries.append(("TB", KM_ACTION, 0))
             elif idx == 32:

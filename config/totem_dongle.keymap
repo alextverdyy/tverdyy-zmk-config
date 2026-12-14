@@ -1,0 +1,2 @@
+#define TOTEM_DONGLE
+#include "totem.keymap"

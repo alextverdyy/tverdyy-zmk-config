@@ -24,12 +24,13 @@
 #endif
 
 #define DEF   0
-#define NAV   1
-#define FN    2
-#define NUM   3
-#define SYM   4
-#define MOUSE 5
-#define SYS   6
+#define GAME  1
+#define NAV   2
+#define FN    3
+#define NUM   4
+#define SYM   5
+#define MOUSE 6
+#define SYS   7
 
 #define XXX &none
 #define ___ &trans
@@ -241,6 +242,11 @@ ZMK_CONDITIONAL_LAYER(sys, NAV FN, SYS) // NAV + FN --> SYS.
       ZMK_LAYER(name, LT RT LM RM LB RB LH RH)
 #endif
 
+#ifndef ZMK_GAME_LAYER
+  #define ZMK_GAME_LAYER(name, LT, RT, LM, RM, LB, RB, LH, RH)                 \
+      ZMK_BASE_LAYER(name, LT, RT, LM, RM, LB, RB, LH, RH)
+#endif
+
 // ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 
 ZMK_BASE_LAYER(Base,
@@ -260,6 +266,26 @@ ZMK_BASE_LAYER(Base,
                 &hml LCTRL A  &hml LALT S   &hml LGUI D   &hml LSHFT F  &kp G           , &kp H         &hmr RSHFT J  &hmr RGUI K   &hmr RALT L   &hmr RCTRL SEMI,
                 &kp Z         &kp X         &kp C         &kp V         &kp B           , &kp N         &kp M         &comma_morph  &dot_morph    &qexcl         ,
                                                           &lt_spc NAV 0 MAGIC_SHIFT     , &lt FN RET    &lt_bspc SYM 0
+)
+// ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
+
+ZMK_GAME_LAYER(Game,
+// ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+//label= "GAME"                              ;
+// ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮   ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
+// │      Q      │      W      │      E      │      R      │      T      │   │      Y      │      U      │      I      │      O      │      P      │
+// ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
+// │      A      │      S      │      D      │      F      │      G      │   │      H      │      J      │      K      │      L      │      ;      │
+// ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
+// │      Z      │      X      │      C      │      V      │      B      │   │      N      │      M      │      ,      │      .      │      /      │
+// ╰─────────────┴─────────────┴─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┴─────────────┴─────────────╯
+//                                           │    SPACE    │    LSHFT    │   │    LCTRL    │    LALT     │
+//                                           ╰─────────────┴─────────────╯   ╰─────────────┴─────────────╯
+                &kp Q         &kp W         &kp E         &kp R         &kp T           , &kp Y         &kp U         &kp I         &kp O         &kp P          ,
+                &kp A         &kp S         &kp D         &kp F         &kp G           , &kp H         &kp J         &kp K         &kp L         &kp SEMI       ,
+                &kp Z         &kp X         &kp C         &kp V         &kp B           , &kp N         &kp M         &kp COMMA     &kp DOT       &kp FSLH       ,
+                                                          &kp SPACE     &kp LSHFT       , &kp LCTRL     &kp LALT
 )
 // ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄
 
@@ -370,14 +396,14 @@ ZMK_BASE_LAYER(Sys,
 // ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮   ╭─────────────┬─────────────┬─────────────┬─────────────┬─────────────╮
 // │   BT_LIN    │   BT_MAC    │   BT_WIN    │  BT_SEL 3   │   BT_CLR    │   │   OS_LIN    │   OS_MAC    │   OS_WIN    │  IND_BAT    │  IND_CON    │
 // ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
-// │   OUT_USB   │   OUT_BLE   │   BT_PRV    │   BT_NXT    │ BOOTLOADER  │   │ BOOTLOADER  │     ___     │     ___     │     ___     │     ___     │
+// │   OUT_USB   │   OUT_BLE   │   BT_PRV    │   BT_NXT    │ BOOTLOADER  │   │ BOOTLOADER  │     ___     │    GAME     │     ___     │     ___     │
 // ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┼─────────────┼─────────────┤
 // │  STUDIO_UL  │     ___     │     ___     │     ___     │  SYS_RESET  │   │  SYS_RESET  │     ___     │     ___     │     ___     │     ___     │
 // ╰─────────────┴─────────────┴─────────────┼─────────────┼─────────────┤   ├─────────────┼─────────────┼─────────────┴─────────────┴─────────────╯
 //                                           │     ___     │     ___     │   │     ___     │     ___     │
 //                                           ╰─────────────┴─────────────╯   ╰─────────────┴─────────────╯
                 &bt_lin       &bt_mac       &bt_win       &bt BT_SEL 3  &bt BT_CLR      , &os_sel OS_LIN &os_sel OS_MAC &os_sel OS_WIN IND_BAT     IND_CON       ,
-                &out OUT_USB  &out OUT_BLE  &bt BT_PRV    &bt BT_NXT    &bootloader     , &bootloader   ___           ___           ___           ___           ,
+                &out OUT_USB  &out OUT_BLE  &bt BT_PRV    &bt BT_NXT    &bootloader     , &bootloader   ___           &tog GAME     ___           ___           ,
                 STUDIO_UL     ___           ___           ___           &sys_reset      , &sys_reset    ___           ___           ___           ___           ,
                                                           ___           ___             , ___           ___
 )

@@ -1,23 +1,22 @@
 # tverdyy-zmk-config
 
-Unified ZMK configuration sharing a 34-key core layout ([`config/base.keymap`](config/base.keymap)) across both of my split keyboards, plus a standalone **Prospector Scanner** ([`t-ogura/prospector-zmk-module`](https://github.com/t-ogura/prospector-zmk-module) `v2.2.3`) that monitors both keyboards passively over BLE status advertisements:
+Unified ZMK configuration sharing a 34-key core layout ([`config/base.keymap`](config/base.keymap)) across both of my split keyboards, plus **Prospector** ([`alextverdyy/prospector-zmk-module`](https://github.com/alextverdyy/prospector-zmk-module)) running in either **All-in-One 2.8" Dongle Mode** (for Totem) or standalone **BLE Scanner Mode**:
 
-- **Totem** (38 keys, direct BLE split with `totem_left` as Central, `xiao_ble//zmk`): [`config/totem.keymap`](config/totem.keymap), [`config/totem_left.conf`](config/totem_left.conf) & [`config/totem_right.conf`](config/totem_right.conf)
+- **Totem** (38 keys, **Dongle Split** with `totem_dongle + prospector_dongle_28` as USB Central + 2.8" live touch display, `xiao_ble//zmk`): [`config/totem_dongle.keymap`](config/totem_dongle.keymap), [`config/totem_dongle.conf`](config/totem_dongle.conf), [`config/totem_left.conf`](config/totem_left.conf) & [`config/totem_right.conf`](config/totem_right.conf) (low-power BLE peripherals with 30m deep sleep)
 - **Ferris Sweep / Cradio** (34 keys, `cradio_left` as Central, `nice_nano@2.0.0//zmk`): [`config/cradio.keymap`](config/cradio.keymap), [`config/cradio_left.conf`](config/cradio_left.conf) & [`config/cradio_right.conf`](config/cradio_right.conf)
-- **Prospector Scanner** (standalone non-touch status display, `xiao_ble//zmk`): [`config/prospector_scanner.conf`](config/prospector_scanner.conf) & [`config/prospector_scanner.keymap`](config/prospector_scanner.keymap)
+- **Prospector Scanner** (standalone BLE status display, `xiao_ble//zmk`): [`config/prospector_scanner.conf`](config/prospector_scanner.conf) & [`config/prospector_scanner_28.conf`](config/prospector_scanner_28.conf)
 
 ## Quick reference
 
-- **Build targets** (`just list`): `just build sweep` / `just build totem` / `just build scanner` / `just build all`
-- **Scanner layout** (`CONFIG_PROSPECTOR_DEFAULT_LAYOUT` in [`config/prospector_scanner.conf`](config/prospector_scanner.conf)): defaults to `0` (`YADS`) with layer slide animation enabled (`0=YADS`, `1=Field`, `2=Operator`, `3=Radii`)
-- **Switching Totem from dongle mode**: flash `totem-settings-reset` to both Totem halves once before flashing `totem-left` and `totem-right`
+- **Build targets** (`just list`): `just build totem` / `just build sweep` / `just build scanner` / `just build all`
+- **Totem dongle flashing order**: flash `totem-settings-reset` to both Totem halves and the dongle once, then flash `totem-dongle-28` (plug in via USB), then `totem-left`, then `totem-right` to pair cleanly
 - **Homerow mods (C-A-G-S)**: `Ctrl` (`A`/`;`), `Alt` (`S`/`L`), `Gui` (`D`/`K`), `Shift` (`F`/`J`)
 - **Thumbs (34-key core)**: `Space / Nav`, `Magic Shift`, `Ret / Fn`, `Bspc (Del) / Sym`
 - **Extra Totem keys**: outer pinkies `Ctrl+S` (Tmux) & `Tab`; outer thumbs `Esc` & `Smart Num`
 - **Shared 34-key layers & combos**:
   - `RH0 + RH1` (`Fn + Sym` thumbs): `Smart Num` (Numword / Sticky Num / Hold Num)
-  - `NAV + FN` (tri-layer): `SYS` (Bluetooth, USB/BLE, Bootloader, Reset)
-  - `NAV + FN + M` (`&tog MAC` on `SYS`): toggle **Linux** (default) vs **macOS** shortcuts, nav cluster, swappers, and copy/cut/paste combos
+  - `NAV + FN` (tri-layer): `SYS` (Bluetooth, USB/BLE, Gaming toggle, Bootloader, Reset)
+  - `SYS -> K` (`&tog GAME`): toggle **Gaming layer** (raw alphas/punctuation without HRMs/tap-dance/combos; thumbs: `Esc`, `Space`, `LShift`, `LCtrl`, `LAlt`, `&mo NUM`; left outer pinky `&tog GAME` exits back to `Base`)
 
 ---
 

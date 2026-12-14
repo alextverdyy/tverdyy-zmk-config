@@ -40,7 +40,7 @@ manifest:
       import: app/west.yml
     - name: prospector-zmk-module
       remote: prospector
-      revision: b8d5dde01e748267273d8687595b56dc6902d507
+      revision: 448e7aad791ad3409e3c7def5a570d1c391692b0
       path: modules/prospector-zmk-module
 
     # ZMK modules
